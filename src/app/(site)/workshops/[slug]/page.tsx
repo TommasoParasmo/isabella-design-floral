@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FlowerArt } from "@/components/flower-art";
+import { PauseNotice } from "@/components/pause-notice";
 import { PhotoGallery } from "@/components/photo-gallery";
 import { getUpcomingWorkshops } from "@/lib/catalog";
 import { formatDateTime, formatPrice } from "@/lib/format";
 import { OldPrice, PromoBadge } from "@/components/promo-price";
+import { isOnlinePaused } from "@/lib/pause";
 import { photosOf } from "@/lib/products";
 import { RegisterForm } from "./register-form";
 
@@ -58,7 +60,9 @@ export default async function WorkshopPage({ params }: Props) {
       <div className="lg:pt-14">
         <PromoBadge item={w} className="mb-3 inline-block" />
         <p className="mb-4 font-serif text-4xl text-wine"><OldPrice item={w} />{formatPrice(w.price_cents)}<span className="ml-2 font-sans text-sm text-muted">por pessoa</span></p>
-        {w.seats_left > 0 ? (
+        {isOnlinePaused() ? (
+          <PauseNotice />
+        ) : w.seats_left > 0 ? (
           <RegisterForm slug={w.slug} priceCents={w.price_cents} seatsLeft={w.seats_left} />
         ) : (
           <p className="rounded-3xl border border-rose-soft p-6 text-center text-muted">Turma esgotada. Fique de olho nas próximas datas!</p>

@@ -47,6 +47,12 @@ update public.profiles set is_admin = true where id = (select id from auth.users
 As funções `is_admin()` e `workshop_availability()` são públicas de propósito: a primeira só responde sobre
 o próprio usuário logado e a segunda só expõe a quantidade de vagas.
 
+## Recesso (pausar compras online)
+
+Durante o recesso o site mostra uma faixa no topo e troca os formulários de compra (checkout, assinatura e
+workshop) por um aviso com o WhatsApp. As vendas voltam sozinhas na data de `src/lib/pause.ts`
+(ou na variável `NEXT_PUBLIC_ONLINE_PAUSE_UNTIL`, ex.: `2027-01-04T00:00:00-03:00`).
+
 ## Pagamentos (Mercado Pago)
 
 O checkout cria o pedido no banco e redireciona para o Checkout Pro (Pix e cartão em até 3x).

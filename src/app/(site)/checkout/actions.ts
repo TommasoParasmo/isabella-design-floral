@@ -1,6 +1,7 @@
 "use server";
 
 import { z } from "zod";
+import { isOnlinePaused, pauseMessage } from "@/lib/pause";
 import { getDeliverySlots } from "@/lib/catalog";
 import { nowInSaoPaulo, slotsForDate } from "@/lib/delivery";
 import { createPreference } from "@/lib/mercadopago";
@@ -56,6 +57,7 @@ export type CheckoutInput = z.input<typeof checkoutSchema>;
 export type CheckoutResult = { ok: true; redirectUrl: string } | { ok: false; error: string };
 
 export async function placeOrder(input: CheckoutInput): Promise<CheckoutResult> {
+  if (isOnlinePaused()) return { ok: false, error: pauseMessage() };
   const parsed = checkoutSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message };
   const data = parsed.data;

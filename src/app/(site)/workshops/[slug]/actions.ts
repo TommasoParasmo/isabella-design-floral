@@ -1,6 +1,7 @@
 "use server";
 
 import { z } from "zod";
+import { isOnlinePaused, pauseMessage } from "@/lib/pause";
 import { createPreference } from "@/lib/mercadopago";
 import { discounted, getRunningPromotions, workshopPercent } from "@/lib/promotions";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -16,6 +17,7 @@ const schema = z.object({
 export async function registerForWorkshop(
   input: z.input<typeof schema>,
 ): Promise<{ ok: true; redirectUrl: string } | { ok: false; error: string }> {
+  if (isOnlinePaused()) return { ok: false, error: pauseMessage() };
   const parsed = schema.safeParse(input);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message };
   const data = parsed.data;
