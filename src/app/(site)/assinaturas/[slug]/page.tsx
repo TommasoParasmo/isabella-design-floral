@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FlowerArt } from "@/components/flower-art";
+import { PauseNotice } from "@/components/pause-notice";
 import { getPlans } from "@/lib/catalog";
 import { formatPrice, frequencyLabel } from "@/lib/format";
+import { isOnlinePaused } from "@/lib/pause";
 import { SubscribeForm } from "./subscribe-form";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -41,7 +43,7 @@ export default async function PlanPage({ params }: Props) {
           {plan.perks.map((perk) => <li key={perk}>✿ {perk}</li>)}
         </ul>
       </div>
-      <SubscribeForm planSlug={plan.slug} priceCents={plan.price_cents} />
+      {isOnlinePaused() ? <PauseNotice /> : <SubscribeForm planSlug={plan.slug} priceCents={plan.price_cents} />}
     </section>
   );
 }

@@ -1,6 +1,7 @@
 "use server";
 
 import { z } from "zod";
+import { isOnlinePaused, pauseMessage } from "@/lib/pause";
 import { createPreapproval, createPreference } from "@/lib/mercadopago";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/server";
@@ -24,6 +25,7 @@ const schema = z
 export type SubscribeInput = z.input<typeof schema>;
 
 export async function subscribe(input: SubscribeInput): Promise<{ ok: true; redirectUrl: string } | { ok: false; error: string }> {
+  if (isOnlinePaused()) return { ok: false, error: pauseMessage() };
   const parsed = schema.safeParse(input);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message };
   const data = parsed.data;
